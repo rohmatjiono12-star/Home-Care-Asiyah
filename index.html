@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b6eb8"><title>Home Care Asiyah</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#16324a;background:#f3f8fc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(100%,520px);background:#fff;border:1px solid #dce9f3;border-radius:24px;padding:32px;box-shadow:0 18px 60px #174b7215}
+.mark{width:58px;height:58px;border-radius:18px;background:#e5f3ff;color:#0874bd;display:grid;place-items:center;font-size:28px}
+h1{font-size:26px;margin:18px 0 6px}p{color:#61788b;line-height:1.6}
+.status{margin-top:24px;padding:14px;border-radius:14px;background:#f1f8fd;font-size:14px}
+small{color:#72889a}footer{margin-top:24px;font-size:12px;color:#8aa0b1}
+</style></head>
+<body><main>
+<div class="mark" aria-hidden="true">✚</div>
+<h1>Home Care Asiyah</h1>
+<strong>Sistem Informasi Pelayanan Kesehatan</strong>
+<p>Home Care Asiyah · Praktek Perawat Mandiri<br>Perawat: Nilam Gilar Triana, A.Md.Kep.</p>
+<div class="status" id="status">Website awal berhasil dimuat. Backend dan database belum dihubungkan.</div>
+<footer>Versi persiapan · Jangan gunakan untuk menyimpan data pasien sungguhan.</footer>
+</main>
+<script>
+fetch('/api/health').then(r=>r.json()).then(d=>{
+ document.getElementById('status').textContent=d.message||'API siap diperiksa.';
+}).catch(()=>{});
+</script></body></html>
