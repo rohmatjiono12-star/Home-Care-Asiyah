@@ -1,4 +1,4 @@
-import { json, hashSecret, verifyPassword, makeSession, sessionCookie, SESSION_SECONDS } from "../../_lib/auth.js";
+import { json, verifyPassword, makeSession, sessionCookie, SESSION_SECONDS } from "../../_lib/auth.js";
 
 export async function onRequest({ request, env }) {
   if (request.method !== "POST") return json({ error: "Metode tidak didukung." }, 405, { Allow: "POST" });
