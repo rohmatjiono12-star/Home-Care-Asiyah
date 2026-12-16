@@ -22,19 +22,12 @@ import android.view.ViewGroup
 import android.graphics.Color
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : Activity() {
     private lateinit var prefs: SharedPreferences
     private lateinit var web: WebView
     private var uploadCallback: ValueCallback<Array<Uri>>? = null
     private var pendingWebPermission: PermissionRequest? = null
-
-    private val filePicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        uploadCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
-        uploadCallback = null
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,7 +105,8 @@ class MainActivity : Activity() {
             ): Boolean {
                 uploadCallback?.onReceiveValue(null)
                 uploadCallback = filePathCallback
-                filePicker.launch("*/*")
+                val intent = Intent(Intent.ACTION_GET_CONTENT).apply { type = "*/*" }
+                startActivityForResult(Intent.createChooser(intent, "Pilih berkas"), 411)
                 return true
             }
 
@@ -133,6 +127,15 @@ class MainActivity : Activity() {
         }
         setContentView(web)
         web.loadUrl(url)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 411) {
+            val uri = if (resultCode == RESULT_OK) data?.data else null
+            uploadCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+            uploadCallback = null
+        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
