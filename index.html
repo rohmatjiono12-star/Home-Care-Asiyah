@@ -1,27 +1,61 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b6eb8"><title>Home Care Asiyah</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b6eb8">
+<meta name="description" content="Sistem Informasi Pelayanan Kesehatan Home Care Asiyah">
+<title>Masuk · Home Care Asiyah</title>
 <style>
-:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#16324a;background:#f3f8fc}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
-main{width:min(100%,520px);background:#fff;border:1px solid #dce9f3;border-radius:24px;padding:32px;box-shadow:0 18px 60px #174b7215}
-.mark{width:58px;height:58px;border-radius:18px;background:#e5f3ff;color:#0874bd;display:grid;place-items:center;font-size:28px}
-h1{font-size:26px;margin:18px 0 6px}p{color:#61788b;line-height:1.6}
-.status{margin-top:24px;padding:14px;border-radius:14px;background:#f1f8fd;font-size:14px}
-small{color:#72889a}footer{margin-top:24px;font-size:12px;color:#8aa0b1}
-</style></head>
-<body><main>
-<div class="mark" aria-hidden="true">✚</div>
-<h1>Home Care Asiyah</h1>
-<strong>Sistem Informasi Pelayanan Kesehatan</strong>
-<p>Home Care Asiyah · Praktek Perawat Mandiri<br>Perawat: Nilam Gilar Triana, A.Md.Kep.</p>
-<div class="status" id="status">Website awal berhasil dimuat. Backend dan database belum dihubungkan.</div>
-<footer>Versi persiapan · Jangan gunakan untuk menyimpan data pasien sungguhan.</footer>
+:root{color-scheme:light;--blue:#0874bd;--ink:#16324a;--muted:#637b8e;--line:#dce9f3;--bg:#f2f7fb;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#e1f2ff 0,transparent 36%),var(--bg);display:grid;place-items:center;padding:20px;color:var(--ink)}
+main{width:min(100%,440px);background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(24px,6vw,36px);box-shadow:0 18px 60px #174b7214}
+.brand{display:flex;align-items:center;gap:14px}.mark{width:54px;height:54px;flex:none;border-radius:17px;background:#e5f3ff;color:var(--blue);display:grid;place-items:center;font-size:28px}
+h1{font-size:25px;margin:0 0 4px;letter-spacing:-.5px}.subtitle{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.intro{margin:25px 0 22px;color:var(--muted);line-height:1.6;font-size:14px}
+label{display:block;font-weight:650;font-size:13px;margin:16px 0 7px}input{width:100%;border:1px solid #cbdce9;border-radius:12px;padding:13px 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff}input:focus{outline:3px solid #b9e1fb;border-color:var(--blue)}
+button{width:100%;margin-top:22px;border:0;border-radius:12px;padding:14px;background:var(--blue);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+.notice{display:none;margin-top:16px;padding:12px 14px;border-radius:12px;background:#fff5e8;color:#805018;font-size:13px;line-height:1.5}.notice.show{display:block}.notice.ok{background:#edf8f1;color:#21633a}
+.health{display:flex;gap:9px;align-items:flex-start;margin-top:20px;padding:12px;border-radius:12px;background:#f3f8fc;color:var(--muted);font-size:12px;line-height:1.5}.dot{width:8px;height:8px;flex:none;border-radius:50%;background:#d59a37;margin-top:4px}.dot.good{background:#2b9b61}
+footer{margin-top:22px;padding-top:17px;border-top:1px solid #edf2f6;color:#8aa0b1;font-size:11px;line-height:1.6}
+.signed{display:none}.signed.show{display:block}.login.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><div class="mark" aria-hidden="true">✚</div><div><h1>Home Care Asiyah</h1><p class="subtitle">Sistem Informasi Pelayanan Kesehatan</p></div></div>
+  <section class="login" id="loginPanel">
+    <p class="intro">Silakan masuk menggunakan akun petugas yang telah dibuat oleh administrator.</p>
+    <form id="loginForm" autocomplete="on">
+      <label for="username">Nama pengguna</label>
+      <input id="username" name="username" autocomplete="username" maxlength="80" required>
+      <label for="password">Kata sandi</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+      <button id="submitButton" type="submit">Masuk</button>
+    </form>
+    <div class="notice" id="notice" role="alert"></div>
+  </section>
+  <section class="signed" id="signedPanel">
+    <p class="intro" id="welcome"></p>
+    <div class="notice show" id="moduleNotice">Autentikasi berhasil. Modul data pasien belum diaktifkan karena pemeriksaan hak akses dan keamanan API masih diperlukan.</div>
+    <button type="button" id="logoutButton">Keluar</button>
+  </section>
+  <div class="health"><span class="dot" id="healthDot"></span><span id="healthText">Memeriksa koneksi layanan…</span></div>
+  <footer>Home Care Asiyah · Akses hanya untuk petugas berwenang.<br>Jangan memasukkan data pasien sampai seluruh modul dan pengamanan dinyatakan siap.</footer>
 </main>
 <script>
-fetch('/api/health').then(r=>r.json()).then(d=>{
- document.getElementById('status').textContent=d.message||'API siap diperiksa.';
-}).catch(()=>{});
-</script></body></html>
+const $ = (id) => document.getElementById(id);
+function showNotice(message, success=false){const n=$("notice");n.textContent=message;n.className="notice show"+(success?" ok":"")}
+function setSignedIn(user){$("loginPanel").classList.add("hide");$("signedPanel").classList.add("show");$("welcome").textContent="Anda masuk sebagai "+(user.username||"petugas")+" ("+(user.role||"pengguna")+")."}
+function setSignedOut(){$("loginPanel").classList.remove("hide");$("signedPanel").classList.remove("show");$("password").value=""}
+async function checkHealth(){
+ try{const r=await fetch("/api/health",{cache:"no-store"});const d=await r.json();const ready=!!d.d1_binding&&d.database_query_ok!==false;$("healthDot").className="dot"+(ready?" good":"");$("healthText").textContent=ready?"Layanan API terhubung. Kesiapan tabel: "+(d.schema_ready?"lengkap":"belum lengkap")+".":"API aktif, tetapi database belum terhubung."; }
+ catch{$("healthDot").className="dot";$("healthText").textContent="Status server belum dapat diperiksa. Pastikan website sudah dipublikasikan."}
+}
+async function checkSession(){try{const r=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"});if(r.ok){const d=await r.json();if(d.authenticated&&d.user)setSignedIn(d.user)}}catch{}}
+$("loginForm").addEventListener("submit",async(e)=>{e.preventDefault();const btn=$("submitButton");btn.disabled=true;btn.textContent="Memeriksa…";$("notice").className="notice";try{const r=await fetch("/api/auth/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("username").value.trim(),password:$("password").value})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Login gagal. Periksa akun atau konfigurasi server.");setSignedIn(d.user);$("password").value="";}catch(err){showNotice(err.message||"Tidak dapat menghubungi server. Coba lagi nanti.")}finally{btn.disabled=false;btn.textContent="Masuk"}});
+$("logoutButton").addEventListener("click",async()=>{try{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"})}finally{setSignedOut()}});
+checkHealth();checkSession();
+</script>
+</body>
+</html>
