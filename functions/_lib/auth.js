@@ -6,7 +6,7 @@ const encoder = new TextEncoder();
 function toBase64Url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(binary).replace(/=/g, "").replaceAll("+", "-").replaceAll("/", "_");
 }
 function fromBase64Url(value) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -21,6 +21,9 @@ function equalBytes(a, b) {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
+}
+export function constantTimeEqual(a, b) {
+  return equalBytes(encoder.encode(String(a)), encoder.encode(String(b)));
 }
 export async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -46,7 +49,8 @@ export function json(data, status = 200, headers = {}) {
 export function getCookie(request) {
   const raw = request.headers.get("Cookie") || "";
   const entry = raw.split(";").map(x => x.trim()).find(x => x.startsWith(SESSION_COOKIE + "="));
-  return entry ? decodeURIComponent(entry.slice(SESSION_COOKIE.length + 1)) : "";
+  if (!entry) return "";
+  try { return decodeURIComponent(entry.slice(SESSION_COOKIE.length + 1)); } catch { return ""; }
 }
 export function sessionCookie(token, maxAge = SESSION_SECONDS) {
   return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
