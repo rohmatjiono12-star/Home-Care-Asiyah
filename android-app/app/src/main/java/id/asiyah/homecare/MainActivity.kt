@@ -32,8 +32,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("home_care_settings", Context.MODE_PRIVATE)
-        val saved = prefs.getString("web_app_url", null)
-        if (saved.isNullOrBlank()) showSetup() else openApp(saved)
+        val appUrl = "https://script.google.com/macros/s/AKfycbwy837SZfAdCqr2pLXKZH5MQ9QJAA3B_H-WXDddqZr7CiPKSLsvgFCA6t7AzcLiGQCMbA/exec"
+        prefs.edit().putString("web_app_url", appUrl).apply()
+        openApp(appUrl)
     }
 
     private fun showSetup() {
