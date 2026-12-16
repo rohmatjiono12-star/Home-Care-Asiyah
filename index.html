@@ -4016,7 +4016,7 @@ checkLogin:a=>({url:"/api/auth/login",method:"POST",body:{username:a[0],password
 getUnifiedSyncData:()=>({url:"/api/sync"}),getPatientsData:()=>({url:"/api/patients"}),getNextNoRM:()=>({url:"/api/patients/next-number",raw:true}),
 savePatientData:a=>({url:"/api/patients",method:"POST",body:a[0]}),editPatientRecord:a=>({url:"/api/patients/"+encodeURIComponent(a[0].id),method:"PATCH",body:a[0]}),
 saveCombinedExamination:a=>({url:"/api/medical-records/combined",method:"POST",body:{patientId:a[0],action:a[1],medicines:arr(a[2]),labData:a[3]}}),
-updatePatientAction:a=>({url:"/api/medical-records/combined",method:"POST",body:{patientId:a[0],action:a[1],medicines:arr(a[2]),labData:{selected:false,tests:[]}}}),
+updatePatientAction:a=>({url:"/api/medical-records/"+encodeURIComponent(a[0])+"/action",method:"PATCH",body:{action:a[1],medicines:arr(a[2])}}),
 getMedicinesData:()=>({url:"/api/inventory"}),getMedicineByBarcode:a=>({url:"/api/inventory?barcode="+encodeURIComponent(a[0])}),
 saveMedicineData:a=>({url:"/api/inventory",method:"POST",body:a[0]}),updateMedicineStock:a=>({url:"/api/inventory/"+encodeURIComponent(a[0])+"/stock",method:"PATCH",body:{name:a[1],stock:a[2],unit:a[3],buyPrice:a[4],sellPrice:a[5],barcode:a[6]||""}}),
 getFinanceData:()=>({url:"/api/finance/transactions"}),saveFinanceTransaction:a=>({url:"/api/finance/transactions",method:"POST",body:a[0]}),saveFinanceTransactionsBatch:a=>({url:"/api/finance/transactions/batch",method:"POST",body:{rows:a[0]}}),
