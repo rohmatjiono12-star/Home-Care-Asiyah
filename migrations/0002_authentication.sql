@@ -1,6 +1,5 @@
 -- Authentication foundation for Home Care Asiyah.
--- Apply after migrations/0001_initial.sql (or the equivalent existing schema).
--- Do not seed a default account or reuse legacy plaintext passwords.
+-- Apply after schema.sql. Do not seed a default account or reuse legacy plaintext passwords.
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS app_users (
