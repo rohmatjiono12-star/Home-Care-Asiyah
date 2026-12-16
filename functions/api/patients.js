@@ -1,39 +1,4 @@
-import { json, getSession } from "../_lib/auth.js";
-const id = () => crypto.randomUUID();
-
-export async function onRequest({ request, env }) {
-  if (!env.DB) return json({ error: "Database belum dikonfigurasi." }, 503);
-  const actor = await getSession(request, env);
-  if (!actor) return json({ error: "Sesi tidak valid. Silakan masuk kembali." }, 401);
-
-  try {
-    if (request.method === "GET") {
-      const url = new URL(request.url);
-      const q = (url.searchParams.get("q") || "").trim().slice(0, 80);
-      const result = q
-        ? await env.DB.prepare("SELECT id, medical_record_no, full_name, birth_date, sex, phone, address, created_at FROM patients WHERE full_name LIKE ? OR medical_record_no LIKE ? ORDER BY full_name LIMIT 100")
-            .bind(`%${q}%`, `%${q}%`).all()
-        : await env.DB.prepare("SELECT id, medical_record_no, full_name, birth_date, sex, phone, address, created_at FROM patients ORDER BY created_at DESC LIMIT 100").all();
-      return json({ success: true, data: result.results || [] });
-    }
-    if (request.method === "POST") {
-      let body;
-      try { body = await request.json(); } catch { return json({ error: "Format permintaan tidak valid." }, 400); }
-      const mrn = String(body.medical_record_no || "").trim().slice(0, 40);
-      const name = String(body.full_name || "").trim().slice(0, 120);
-      if (!mrn || !name) return json({ error: "Nomor rekam medis dan nama pasien wajib diisi." }, 400);
-      const patientId = id();
-      await env.DB.prepare("INSERT INTO patients (id, medical_record_no, full_name, birth_date, sex, phone, address) VALUES (?, ?, ?, ?, ?, ?, ?)")
-        .bind(patientId, mrn, name, body.birth_date || null,
-          ["L","P"].includes(body.sex) ? body.sex : null,
-          String(body.phone || "").slice(0, 30), String(body.address || "").slice(0, 500)).run();
-      await env.DB.prepare("INSERT INTO audit_log (id, actor, action, entity_type, entity_id) VALUES (?, ?, ?, ?, ?)")
-        .bind(crypto.randomUUID(), actor.username, "create", "patient", patientId).run();
-      return json({ success: true, id: patientId, message: "Data pasien tersimpan." }, 201);
-    }
-    return json({ error: "Metode tidak didukung." }, 405, { Allow: "GET, POST" });
-  } catch (error) {
-    if (String(error?.message || "").includes("UNIQUE")) return json({ success: false, error: "Nomor rekam medis sudah digunakan." }, 409);
-    return json({ error: "Terjadi kesalahan saat memproses data." }, 500);
-  }
-}
+import {json,getSession} from "../_lib/auth.js";
+const clean=(v,n=500)=>String(v??"").trim().slice(0,n);
+const shape=r=>({id:r.id,noRM:r.medical_record_no,date:r.visit_date||"",name:r.full_name,gender:r.sex||"Perempuan",age:r.age||"",address:r.address||"",bp:r.blood_pressure||"",temp:r.temperature||"",weight:r.weight||"",diseaseHistory:r.disease_history||"",symptom:r.symptom||"",category:r.category||"Umum",kbDetail:r.kb_detail||"",nextKbDate:r.next_kb_date||"",action:r.action||"Menunggu Pemeriksaan",dispensedMeds:r.dispensed_meds||"[]"});
+export async function onRequest({request,env}){if(!env.DB)return json({error:"Database belum dikonfigurasi."},503);const actor=await getSession(request,env);if(!actor)return json({error:"Sesi tidak valid."},401);try{if(request.method==="GET"){const q=clean(new URL(request.url).searchParams.get("q"),80);const r=q?await env.DB.prepare("SELECT * FROM patients WHERE full_name LIKE ? OR medical_record_no LIKE ? ORDER BY created_at DESC LIMIT 500").bind("%"+q+"%","%"+q+"%").all():await env.DB.prepare("SELECT * FROM patients ORDER BY created_at DESC LIMIT 500").all();return json({success:true,data:(r.results||[]).map(shape)})}if(request.method==="POST"){const p=await request.json(),name=clean(p.name,120);if(!name)return json({success:false,message:"Nama pasien wajib diisi."},400);const id=crypto.randomUUID(),date=clean(p.date,10)||new Date().toISOString().slice(0,10),noRM=clean(p.noRM,40)||"RM-"+Date.now().toString().slice(-8);let kb="";if(p.category==="KB"){const d=new Date(date+"T00:00:00Z");if(p.kbDetail==="1 Bulan")d.setUTCDate(d.getUTCDate()+30);if(p.kbDetail==="3 Bulan")d.setUTCDate(d.getUTCDate()+90);kb=d.toISOString().slice(0,10)}await env.DB.prepare("INSERT INTO patients(id,medical_record_no,full_name,sex,address,visit_date,age,blood_pressure,temperature,weight,disease_history,symptom,category,kb_detail,next_kb_date,action,dispensed_meds) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id,noRM,name,clean(p.gender,20)||"Perempuan",clean(p.address),date,clean(p.age,20),clean(p.bp,40),clean(p.temp,20),clean(p.weight,20),clean(p.diseaseHistory),clean(p.symptom),clean(p.category,40)||"Umum",clean(p.kbDetail,40),kb,clean(p.action,80)||"Menunggu Pemeriksaan","[]").run();await env.DB.prepare("INSERT INTO audit_log(id,actor,action,entity_type,entity_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),actor.username,"create","patient",id).run();return json({success:true,message:"Data Pasien Berhasil Disimpan",id,noRM},201)}return json({error:"Metode tidak didukung."},405,{Allow:"GET,POST"})}catch(e){if(String(e?.message||"").includes("UNIQUE"))return json({success:false,message:"Nomor rekam medis sudah digunakan."},409);return json({success:false,message:"Data pasien gagal diproses."},500)}}
