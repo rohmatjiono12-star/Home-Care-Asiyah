@@ -1,4 +1,4 @@
-import { json, hashPassword, hashSecret } from "../../_lib/auth.js";
+import { json, hashPassword, hashSecret, constantTimeEqual } from "../../_lib/auth.js";
 
 export async function onRequest({ request, env }) {
   if (request.method !== "POST") return json({ error: "Metode tidak didukung." }, 405, { Allow: "POST" });
@@ -8,10 +8,7 @@ export async function onRequest({ request, env }) {
   const supplied = request.headers.get("X-Bootstrap-Secret") || "";
   const expectedHash = await hashSecret(env.BOOTSTRAP_ADMIN_SECRET);
   const suppliedHash = await hashSecret(supplied);
-  if (expectedHash !== suppliedHash) return json({ error: "Tidak memiliki akses." }, 401);
-
-  const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM app_users").first();
-  if (Number(count?.total || 0) !== 0) return json({ error: "Bootstrap ditutup karena akun sudah tersedia." }, 409);
+  if (!constantTimeEqual(expectedHash, suppliedHash)) return json({ error: "Tidak memiliki akses." }, 401);
 
   let body;
   try { body = await request.json(); } catch { return json({ error: "Format permintaan tidak valid." }, 400); }
@@ -23,7 +20,10 @@ export async function onRequest({ request, env }) {
   const id = crypto.randomUUID();
   const passwordHash = await hashPassword(password);
   try {
-    await env.DB.prepare("INSERT INTO app_users (id,username,password_hash,role) VALUES (?,?,?,'admin')").bind(id, username, passwordHash).run();
+    const result = await env.DB.prepare(
+      "INSERT INTO app_users (id,username,password_hash,role) SELECT ?,?,?,'admin' WHERE NOT EXISTS (SELECT 1 FROM app_users)"
+    ).bind(id, username, passwordHash).run();
+    if (!result.meta?.changes) return json({ error: "Bootstrap ditutup karena akun sudah tersedia." }, 409);
   } catch {
     return json({ error: "Akun admin tidak dapat dibuat. Periksa apakah bootstrap sudah pernah dijalankan." }, 409);
   }
