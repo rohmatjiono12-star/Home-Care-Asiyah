@@ -1,7 +1,5 @@
-import { json, getSession, hashPassword } from '../../_lib/auth.js';
+import { json, getSession, hashPassword, verifyPassword, sessionCookie } from '../../_lib/auth.js';
 const isAdmin = user => String(user?.role || '').toLowerCase() === 'admin';
-
-import { verifyPassword } from '../../_lib/auth.js';
 
 export async function onRequest({ request, env }) {
   if (request.method !== 'POST') return json({ error: 'Metode tidak didukung.' }, 405, { Allow: 'POST' });
@@ -21,5 +19,5 @@ export async function onRequest({ request, env }) {
   await env.DB.prepare('UPDATE user_sessions SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL').bind(now, actor.id).run();
   await env.DB.prepare('INSERT INTO audit_log (id, actor, action, entity_type, entity_id) VALUES (?, ?, ?, ?, ?)')
     .bind(crypto.randomUUID(), actor.username, 'change_password', 'user', actor.id).run();
-  return json({ success: true, message: 'Password berhasil diubah. Silakan masuk kembali.' }, 200, { 'Set-Cookie': ' __Host-hca_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' });
+  return json({ success: true, message: 'Password berhasil diubah. Silakan masuk kembali.' }, 200, { 'Set-Cookie': sessionCookie('', 0) });
 }
