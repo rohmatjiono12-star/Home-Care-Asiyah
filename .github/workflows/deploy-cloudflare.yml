@@ -1,6 +1,16 @@
 name: Deploy Home Care Asiyah to Cloudflare Pages
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - migration/phase-1-preserve-source
+    paths:
+      - 'functions/**'
+      - 'index.html'
+      - 'migrations/**'
+      - 'wrangler.toml'
+      - 'assets/**'
+      - '.github/workflows/deploy-cloudflare.yml'
 jobs:
   deploy:
     runs-on: ubuntu-latest
