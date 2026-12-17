@@ -1,0 +1,5 @@
+-- Intentionally empty compatibility marker.
+-- The complete additive schema for the legacy application is maintained in
+-- migrations/0003_legacy_clinical_inventory_finance.sql.
+-- Keep this versioned file as a no-op to avoid duplicate ALTER TABLE statements
+-- when Wrangler applies all D1 migrations in order.
