@@ -32,7 +32,7 @@ Diperlukan akses ke akun Cloudflare pemilik Pages dan D1. Tidak ada deployment a
 
 1. Buat/konfirmasi Pages project dengan nama `home-care-asiyah`, sambungkan repository dan branch migrasi, build command kosong, output directory `.`.
 2. Pastikan D1 database `home_care` dengan ID di `wrangler.toml` memang ada di akun Cloudflare yang benar. Bila berbeda, perbarui binding dan ID.
-3. Jalankan berurutan: `wrangler d1 execute home_care --remote --file=schema.sql`, lalu migration `migrations/0002_authentication.sql`, kemudian `migrations/0003_legacy_clinical_inventory_finance.sql`.
+3. Jalankan `wrangler d1 migrations apply home_care --remote`. Repositori memakai migration berurutan `0001_initial.sql`, `0002_authentication.sql`, dan `0003_legacy_clinical_inventory_finance.sql`. File `0003_api_compatibility.sql` dipertahankan sebagai marker kosong agar tidak mengulang `ALTER TABLE` yang sama.
 4. Atur binding D1 bernama `DB` pada Pages project.
 5. Atur secret `BOOTSTRAP_ADMIN_SECRET` sementara. Panggil endpoint bootstrap melalui HTTPS untuk membuat admin pertama; jangan simpan secret di repo atau HTML. Setelah admin dibuat, hapus secret tersebut.
 6. Uji seluruh fitur dengan data dummy. Atur role dan hak akses sebelum data pasien sungguhan dimasukkan.
